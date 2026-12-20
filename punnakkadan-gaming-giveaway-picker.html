@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Punnakkadan Gaming Giveaway Picker</title>
+<style>
+:root{--cyan:#00d6ef;--cyan2:#7ff0ff;--cyan-d:#0097b3;--silver:#f3f4f6;--silver-d:#9aa1ab;--panel:#0f1114;--line:#1d3440}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Segoe UI","Helvetica Neue",Arial,sans-serif;background:radial-gradient(circle at top,#0a2a33,#050607 60%);color:#eee;min-height:100vh;padding-bottom:40px}
+header{text-align:center;padding:22px 16px 6px}
+header img{height:120px;max-width:90%;object-fit:contain;filter:drop-shadow(0 0 18px #00d6ef55)}
+header .fallback{display:none;font-weight:900;font-size:48px;color:var(--cyan)}
+h1{font-size:clamp(30px,7vw,56px);line-height:1.15;margin:8px 0 0;background:linear-gradient(90deg,var(--silver),var(--cyan2),var(--cyan),var(--silver));-webkit-background-clip:text;background-clip:text;color:transparent}
+.panel{max-width:960px;margin:16px auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 0 30px #0008}
+h2{margin:0 0 12px;font-size:17px;color:var(--cyan2)}
+label{display:block;font-size:13px;color:var(--silver-d);margin:10px 0 4px}
+textarea,input{width:100%;background:#07090b;border:1px solid #1f4452;color:#f2f2f2;border-radius:10px;padding:10px;font-size:14px}
+textarea{min-height:110px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.row>*{flex:1 1 200px}
+.row .small{flex:0 0 120px}
+button{cursor:pointer;border:0;border-radius:12px;padding:12px 18px;font-weight:700;font-size:15px;color:#021014;background:linear-gradient(180deg,var(--cyan2),var(--cyan) 55%,var(--cyan-d));box-shadow:0 4px 14px #0009;transition:transform .15s,filter .2s}
+button:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.08)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.ghost{background:#14181c;color:var(--silver);border:1px solid #2a4a55}
+.msg{font-size:13px;color:#8ef0ff;margin-top:10px;min-height:18px}
+.info{text-align:center;color:var(--silver-d);font-size:14px;margin:6px 0}
+.plan{text-align:center;color:var(--cyan2);font-weight:700;letter-spacing:.5px;margin-bottom:6px;direction:ltr}
+.controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+#stage{position:relative;max-width:920px;margin:14px auto;min-height:10px}
+.card{position:absolute;top:0;left:0;border-radius:14px;background:linear-gradient(160deg,#1c2025,#0a0c0e);border:2px solid #1f4452;box-shadow:0 12px 0 #03242c,0 18px 28px #000c;transition:transform .7s cubic-bezier(.3,.7,.2,1),opacity .6s,scale .6s,box-shadow .4s,border-color .4s;overflow:visible;will-change:transform}
+.card .inner{position:absolute;inset:0;display:flex;flex-direction:column;border-radius:14px;overflow:hidden;transform:perspective(650px) rotateX(12deg);transform-origin:50% 100%;transform-style:preserve-3d;transition:transform .5s ease}
+.card:hover .inner{transform:perspective(650px) rotateX(0deg) translateY(-4px)}
+.card .av{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#101417;box-shadow:inset 0 -14px 20px -10px #000}
+.card .av img{width:100%;height:100%;object-fit:cover}
+.card .init{font-size:2.2em;font-weight:800;color:var(--cyan)}
+.card .nm{background:linear-gradient(180deg,#5ff3ff,#00c4e0 55%,#0088a3);color:#fff;text-shadow:0 2px 0 #004d5e,0 0 8px #00e5ff88;border-top:2px solid #b8fbff;box-shadow:0 5px 0 #004d5e,inset 0 1px 0 #ffffffaa;font-weight:800;font-size:clamp(10px,1.6vw,14px);padding:7px 6px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.out{opacity:0;scale:.2}
+.card.win{border-color:var(--cyan2);box-shadow:0 12px 0 #03242c,0 0 28px var(--cyan);scale:1.05}
+#overlay{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
+#overlay.show{display:flex}
+.box{background:var(--panel);border:2px solid var(--cyan);border-radius:18px;padding:22px;max-width:520px;width:100%;text-align:center;box-shadow:0 0 50px #00d6ef55}
+.winlist{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:14px 0}
+.wcard{width:130px;border-radius:12px;overflow:hidden;border:2px solid var(--cyan2);background:#101417;box-shadow:0 6px 0 #03242c}
+.wcard .av{height:120px;display:flex;align-items:center;justify-content:center}
+.wcard .av img{width:100%;height:100%;object-fit:cover}
+.wcard .nm{background:linear-gradient(180deg,#5ff3ff,#00c4e0 55%,#0088a3);color:#fff;font-weight:800;padding:6px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Punnakkadan Gaming — Giveaway Picker</h1>
+</header>
+
+<section class="panel">
+  <h2>1 · Add participants</h2>
+
+  <label>Fetch from YouTube comments (optional)</label>
+  <div class="row">
+    <input id="ytKey" type="password" placeholder="YouTube Data API key">
+    <input id="ytUrl" type="text" placeholder="YouTube video link">
+    <button class="ghost" id="btnFetch" onclick="fetchYT()">Fetch comments</button>
+  </div>
+  <div class="msg" id="fetchMsg"></div>
+
+  <label>Other names (Instagram / others) — one per line. For photos use <b>name | image-link</b></label>
+  <textarea id="manual" placeholder="Rahul_gaming&#10;Ajith Kumar | https://example.com/pic.jpg&#10;..."></textarea>
+
+  <label>Exclude (did not follow / subscribe / like) — one name per line</label>
+  <textarea id="excluded" style="min-height:70px" placeholder="These people will not be in the draw"></textarea>
+
+  <div class="row" style="margin-top:14px">
+    <div class="small">
+      <label>Winners</label>
+      <input id="winners" type="number" min="1" value="1">
+    </div>
+    <button onclick="start()">🎯 Start draw</button>
+  </div>
+  <div class="msg" id="setupMsg"></div>
+</section>
+
+<section class="panel" id="gameArea" style="display:none">
+  <h2>2 · Draw</h2>
+  <div class="plan" id="plan"></div>
+  <div class="info" id="info"></div>
+  <div class="controls">
+    <button class="ghost" id="btnShuffle" onclick="shuffleOnly()">🔀 Shuffle</button>
+    <button id="btnReduce" onclick="reduce()">⬇ Next stage</button>
+    <button id="btnReveal" onclick="reveal()">🏆 Pick winners</button>
+  </div>
+  <div id="stage"></div>
+</section>
+
+<div id="overlay" onclick="this.classList.remove('show')">
+  <div class="box" onclick="event.stopPropagation()">
+    <h2 style="color:var(--cyan2);font-size:22px">🏆 Winners 🏆</h2>
+    <div class="winlist" id="winlist"></div>
+    <button onclick="document.getElementById('overlay').classList.remove('show')">OK</button>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const stage = $('#stage');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+let fetched = [];
+let pool = [];
+let plan = [];
+let winners = 1;
+let busy = false;
+let idc = 0;
+
+function msg(id, text){ $(id).textContent = text; }
+
+function shuffleArr(a){
+  a = [...a];
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// 50 → 25 → 12 → 10 → 5 → 3 → winners
+function buildPlan(n, w){
+  return [25, 12, 10, 5, 3].filter(c => c < n && c > w);
+}
+
+function setAvatar(av, p){
+  const initial = (p.name.trim()[0] || '?').toUpperCase();
+  av.innerHTML = '';
+  if (p.img){
+    const im = new Image();
+    im.referrerPolicy = 'no-referrer';
+    im.onerror = () => { av.innerHTML = `<div class="init">${initial}</div>`; };
+    im.src = p.img;
+    av.appendChild(im);
+  } else {
+    av.innerHTML = `<div class="init">${initial}</div>`;
+  }
+}
+
+function makeItem(p){
+  const el = document.createElement('div');
+  el.className = 'card';
+  const inner = document.createElement('div');
+  inner.className = 'inner';
+  const av = document.createElement('div');
+  av.className = 'av';
+  inner.appendChild(av);
+  const nm = document.createElement('div');
+  nm.className = 'nm';
+  nm.textContent = p.name;
+  inner.appendChild(nm);
+  el.appendChild(inner);
+  stage.appendChild(el);
+  const item = { id: ++idc, name: p.name, img: p.img, el };
+  setAvatar(av, item);
+  return item;
+}
+
+function layout(){
+  const W = stage.clientWidth || 300;
+  const n = pool.length;
+  if (!n){ stage.style.height = '0px'; return; }
+  const cols = Math.min(n, W < 520 ? 3 : 6);
+  const gap = 12;
+  const cw = (W - gap * (cols - 1)) / cols;
+  const ch = Math.min(cw * 1.2, 200);
+  const rows = Math.ceil(n / cols);
+  stage.style.height = (rows * (ch + gap) - gap) + 'px';
+  pool.forEach((p, i) => {
+    const c = i % cols, r = Math.floor(i / cols);
+    p.el.style.width = cw + 'px';
+    p.el.style.height = ch + 'px';
+    p.el.style.transform = `translate(${c * (cw + gap)}px, ${r * (ch + gap)}px)`;
+  });
+}
+
+function updateUI(){
+  const seq = [pool.length, ...plan, winners].join(' → ');
+  $('#plan').textContent = seq;
+  $('#info').textContent = `${pool.length} left · ${plan.length ? 'Next stage: ' + plan[0] + ' people' : 'Final stage'}`;
+  $('#btnShuffle').disabled = busy || !pool.length;
+  $('#btnReduce').disabled = busy || !plan.length;
+  $('#btnReveal').disabled = busy || (pool.length <= winners && pool.every(p => p.el.classList.contains('win')));
+}
+
+async function shuffleOnly(steps = 10){
+  if (busy || !pool.length) return;
+  busy = true; updateUI();
+  for (let i = 0; i < steps; i++){
+    pool = shuffleArr(pool);
+    layout();
+    await sleep(220);
+  }
+  await sleep(600);
+  busy = false; updateUI();
+}
+
+function eliminate(k){
+  return new Promise(res => {
+    const victims = shuffleArr(pool).slice(0, k);
+    victims.forEach(v => v.el.classList.add('out'));
+    setTimeout(() => {
+      victims.forEach(v => v.el.remove());
+      pool = pool.filter(p => !victims.includes(p));
+      layout();
+      res();
+    }, 700);
+  });
+}
+
+async function reduce(){
+  if (busy || !plan.length) return;
+  const target = plan.shift();
+  busy = true; updateUI();
+  await shuffleOnly(6);
+  busy = true;
+  await eliminate(pool.length - target);
+  busy = false; updateUI();
+}
+
+async function reveal(){
+  if (busy || !pool.length) return;
+  busy = true; updateUI();
+  await shuffleOnly(8);
+  busy = true;
+  if (pool.length > winners) await eliminate(pool.length - winners);
+  pool.forEach(p => p.el.classList.add('win'));
+  showWinners();
+  busy = false; updateUI();
+}
+
+function showWinners(){
+  const list = $('#winlist');
+  list.innerHTML = '';
+  pool.forEach(p => {
+    const w = document.createElement('div');
+    w.className = 'wcard';
+    const av = document.createElement('div');
+    av.className = 'av';
+    setAvatar(av, p);
+    const nm = document.createElement('div');
+    nm.className = 'nm';
+    nm.textContent = p.name;
+    w.append(av, nm);
+    list.appendChild(w);
+  });
+  $('#overlay').classList.add('show');
+}
+
+function dedupe(list){
+  const seen = new Set();
+  return list.filter(p => {
+    const k = p.name.trim().toLowerCase();
+    if (!k || seen.has(k)) return false;
+    seen.add(k); return true;
+  });
+}
+
+function parseManual(text){
+  return text.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+    const [name, img] = l.split('|').map(s => s.trim());
+    return { name, img: img || '' };
+  });
+}
+
+async function fetchYT(){
+  const key = $('#ytKey').value.trim();
+  const url = $('#ytUrl').value.trim();
+  const m = url.match(/(?:v=|youtu\.be\/|shorts\/|live\/)([\w-]{11})/);
+  if (!key) return msg('fetchMsg', 'Please enter a YouTube API key first');
+  if (!m) return msg('fetchMsg', 'Please enter a valid YouTube video link');
+
+  msg('fetchMsg', 'Fetching comments...');
+  const found = new Map();
+  let token = '';
+  try {
+    for (let page = 0; page < 20; page++){
+      const params = new URLSearchParams({
+        part: 'snippet', videoId: m[1], maxResults: '100',
+        order: 'time', textFormat: 'plainText', key
+      });
+      if (token) params.set('pageToken', token);
+      const r = await fetch('https://www.googleapis.com/youtube/v3/commentThreads?' + params);
+      const j = await r.json();
+      if (j.error) return msg('fetchMsg', 'Error: ' + j.error.message);
+      for (const it of j.items || []){
+        const s = it.snippet.topLevelComment.snippet;
+        const cid = (s.authorChannelId && s.authorChannelId.value) || s.authorDisplayName;
+        if (!found.has(cid)) found.set(cid, { name: s.authorDisplayName, img: s.authorProfileImageUrl });
+      }
+      token = j.nextPageToken;
+      if (!token) break;
+    }
+    fetched = [...found.values()];
+    msg('fetchMsg', `Got ${fetched.length} commenters ✔ (they will be added when you start the draw)`);
+  } catch (e){
+    msg('fetchMsg', 'Could not fetch comments: ' + e.message);
+  }
+}
+
+function start(){
+  if (busy) return;
+  const excl = new Set($('#excluded').value.split('\n').map(s => s.trim().toLowerCase()).filter(Boolean));
+  const list = dedupe([...fetched, ...parseManual($('#manual').value)])
+    .filter(p => !excl.has(p.name.trim().toLowerCase()));
+
+  const w = Math.max(1, parseInt($('#winners').value, 10) || 1);
+  if (list.length < 2) return msg('setupMsg', 'At least 2 participants are needed');
+  if (w >= list.length) return msg('setupMsg', 'Number of winners must be less than the number of participants');
+
+  msg('setupMsg', '');
+  stage.innerHTML = '';
+  winners = w;
+  pool = list.map(makeItem);
+  plan = buildPlan(pool.length, winners);
+  $('#gameArea').style.display = 'block';
+  layout();
+  updateUI();
+  $('#gameArea').scrollIntoView({ behavior: 'smooth' });
+}
+
+window.addEventListener('resize', layout);
+</script>
+</body>
+</html>
